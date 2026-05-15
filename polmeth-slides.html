@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="" xml:lang="">
+  <head>
+    <title>.small.hi-slate[Cross-Lingual Stance Detection in Political Texts]</title>
+    <meta charset="utf-8" />
+    <meta name="author" content=".small.b[Yen-Chieh Liao (University of Birmingham)]" />
+    <meta name="author" content=".small.b[Stefan Müller (University College Dublin)]" />
+    <script src="libs/header-attrs-2.30/header-attrs.js"></script>
+    <link href="libs/remark-css-0.0.1/default.css" rel="stylesheet" />
+    <link href="libs/remark-css-0.0.1/metropolis.css" rel="stylesheet" />
+    <link href="libs/remark-css-0.0.1/metropolis-fonts.css" rel="stylesheet" />
+    <link rel="stylesheet" href="my-css.css" type="text/css" />
+  </head>
+  <body>
+    <textarea id="source">
+class: center, middle, inverse, title-slide
+
+.title[
+# .small.hi-slate[Cross-Lingual Stance Detection in Political Texts]
+]
+.subtitle[
+## .small.hi-green[Comparison and Application]
+]
+.author[
+### .small.b[<strong>Yen-Chieh Liao (University of Birmingham)</strong>]
+]
+.author[
+### .small.b[<strong>Stefan Müller (University College Dublin)</strong>]
+]
+.date[
+### .small.b[March 14 2026]
+]
+
+---
+
+
+exclude: true
+
+
+
+
+
+---
+layout: true
+# .tiny[ Motivation: Why Cross-Lingual Stance? ? The Scale Problem]
+---
+name:overview
+
+
+.pull-left[
+.huge.hi-grey[**The Core Problem**]
+- Human-sourced annotation is the gold standard… but it does not scale
+&lt;!-- &gt; Benoit et al. (2016): annotating a single EP debate across 6 languages cost **$43–$109 per language version** --&gt;
+&lt;!-- - At corpus scale (e.g., ParlSpeech V2: **6.3M speeches**, 9 parliaments), manual annotation is infeasible --&gt;
+&lt;!-- - Fine-tuned multilingual transformers are the standard approach — but does fine-tuning transfer across domains? --&gt;
+]
+
+.pull-right[
+
+.huge.hi-grey[**Research Questions**]
+
+&lt;!-- **RQ1** Do fine-tuned multilingual transformers  --&gt;
+&lt;!-- transfer to out-of-domain parliamentary text  --&gt;
+&lt;!-- across six languages? --&gt;
+
+&lt;!-- **RQ2** Can small open-source LLMs recover  --&gt;
+&lt;!-- a valid stance signal — and does prompting  --&gt;
+&lt;!-- strategy (zero-shot, few-shot, RAG) matter? --&gt;
+]
+
+---
+
+.pull-left[
+.huge.hi-grey[**The Core Problem**]
+- Human-sourced annotation is the gold standard… but it does not scale
+&gt; Benoit et al. (2016): annotating a single EP debate across 6 languages cost **$43–$109 per language version**
+&lt;!-- - At corpus scale (e.g., ParlSpeech V2: **6.3M speeches**, 9 parliaments), manual annotation is infeasible --&gt;
+&lt;!-- - Fine-tuned multilingual transformers are the standard approach — but does fine-tuning transfer across domains? --&gt;
+]
+
+.pull-right[
+
+.huge.hi-grey[**Research Questions**]
+
+&lt;!-- **RQ1** Do fine-tuned multilingual transformers  --&gt;
+&lt;!-- transfer to out-of-domain parliamentary text  --&gt;
+&lt;!-- across six languages? --&gt;
+
+&lt;!-- **RQ2** Can small open-source LLMs recover  --&gt;
+&lt;!-- a valid stance signal — and does prompting  --&gt;
+&lt;!-- strategy (zero-shot, few-shot, RAG) matter? --&gt;
+]
+
+---
+
+.pull-left[
+.huge.hi-grey[**The Core Problem**]
+- Human-sourced annotation is the gold standard… but it does not scale
+&gt; Benoit et al. (2016): annotating a single EP debate across 6 languages cost **$43–$109 per language version**
+- At corpus scale (e.g., ParlSpeech V2: **6.3M speeches**, 9 parliaments), manual annotation is infeasible
+&lt;!-- - Fine-tuned multilingual transformers are the standard approach — but does fine-tuning transfer across domains? --&gt;
+]
+
+.pull-right[
+
+.huge.hi-grey[**Research Questions**]
+
+&lt;!-- **RQ1** Do fine-tuned multilingual transformers  --&gt;
+&lt;!-- transfer to out-of-domain parliamentary text  --&gt;
+&lt;!-- across six languages? --&gt;
+
+&lt;!-- **RQ2** Can small open-source LLMs recover  --&gt;
+&lt;!-- a valid stance signal — and does prompting  --&gt;
+&lt;!-- strategy (zero-shot, few-shot, RAG) matter? --&gt;
+]
+
+---
+
+.pull-left[
+.huge.hi-grey[**The Core Problem**]
+- Human-sourced annotation is the gold standard… but it does not scale
+&gt; Benoit et al. (2016): annotating a single EP debate across 6 languages cost **$43–$109 per language version**
+- At corpus scale (e.g., ParlSpeech V2: **6.3M speeches**, 9 parliaments), manual annotation is infeasible
+- Fine-tuned multilingual transformers are the standard approach — but does fine-tuning transfer across domains?
+]
+
+.pull-right[
+
+.huge.hi-grey[**Research Questions**]
+
+&lt;!-- **RQ1** Do fine-tuned multilingual transformers  --&gt;
+&lt;!-- transfer to out-of-domain parliamentary text  --&gt;
+&lt;!-- across six languages? --&gt;
+
+&lt;!-- **RQ2** Can small open-source LLMs recover  --&gt;
+&lt;!-- a valid stance signal — and does prompting  --&gt;
+&lt;!-- strategy (zero-shot, few-shot, RAG) matter? --&gt;
+]
+
+---
+
+.pull-left[
+.huge.hi-grey[**The Core Problem**]
+- Human-sourced annotation is the gold standard… but it does not scale
+&gt; Benoit et al. (2016): annotating a single EP debate across 6 languages cost **$43–$109 per language version**
+- At corpus scale (e.g., ParlSpeech V2: **6.3M speeches**, 9 parliaments), manual annotation is infeasible
+- Fine-tuned multilingual transformers are the standard approach — but does fine-tuning transfer across domains?
+]
+
+.pull-right[
+
+.huge.hi-grey[**Research Questions**]
+
+**RQ1** Do fine-tuned multilingual transformers 
+transfer to out-of-domain parliamentary text 
+across six languages?
+
+**RQ2** Can small open-source LLMs recover
+a valid stance signal — and does prompting
+strategy (zero-shot, few-shot, RAG) matter?
+]
+
+
+---
+layout: true
+# .tiny[Dataset: MEPs Coal Mining Debates (Benoit et al. 2016)]
+---
+name: dataset
+
+&amp;nbsp;
+&amp;nbsp;
+
+
+.pull-left[
+.huge.hi-grey[**36 MEPs Crowd-Coded Corpus across 6 Languages**]
+- .small[**Human-annotated**: +1 (support) to −1 (oppose), 3–5 coders per sentence via CrowdFlower]
+&lt;!-- - .small[**Real voting outcomes**: speech-level scores perfectly predict each MEP's roll-call vote (Benoit et al., 2016)] --&gt;
+&lt;!-- - .small[We focus on **sentence-level** performance against majority crowd-coded labels] --&gt;
+]
+
+.pull-right[
+&amp;nbsp;
+&amp;nbsp;
+&lt;img src="./figure/apsr.png" alt="" width="90%" style="display: block; margin: auto;" /&gt;
+]
+
+---
+&amp;nbsp;
+&amp;nbsp;
+.pull-left[
+.huge.hi-grey[**36 MEPs Crowd-Coded Corpus across 6 Languages**]
+- .small[**Human-annotated**: +1 (support) to −1 (oppose), 3–5 coders per sentence via CrowdFlower]
+- .small[**Real voting outcomes**: speech-level scores perfectly predict each MEP's roll-call vote (Benoit et al., 2016)]
+&lt;!-- - .small[We focus on **sentence-level** performance against majority crowd-coded labels] --&gt;
+]
+
+.pull-right[
+&amp;nbsp;
+&amp;nbsp;
+&lt;img src="./figure/apsr2.png" alt="" width="90%" style="display: block; margin: auto;" /&gt;
+]
+
+---
+
+&amp;nbsp;
+&amp;nbsp;
+.pull-left[
+.huge.hi-grey[**36 MEPs Crowd-Coded Corpus across 6 Languages**]
+- .small[**Human-annotated**: +1 (support) to −1 (oppose), 3–5 coders per sentence via CrowdFlower]
+- .small[**Real voting outcomes**: speech-level scores perfectly predict each MEP's roll-call vote (Benoit et al., 2016)]
+- .small[We focus on **sentence-level** performance against majority crowd-coded labels]
+]
+
+.pull-right[
+&amp;nbsp;
+&amp;nbsp;
+&lt;img src="./figure/apsr2.png" alt="" width="90%" style="display: block; margin: auto;" /&gt;
+]
+
+
+---
+
+&amp;nbsp;
+&amp;nbsp;
+.pull-left[
+.huge.hi-grey[**Background**: End subsidies by 2014 vs. extension to 2018+]
+- .small[**Competing Interests**: Environmental goals vs. local employment]
+- .small[**Ideological Divide**: Market mechanisms vs. government intervention]
+- .small[**Contested political debate**]
+
+]
+
+.pull-right[
+&amp;nbsp;
+&amp;nbsp;
+&lt;img src="./figure/news.png" alt="" width="99%" style="display: block; margin: auto;" /&gt;
+]
+
+
+---
+layout: true
+# .tiny[Evaluation: Transformers vs Instruction-Tuned LLMs]
+---
+name: evaluation
+
+&amp;nbsp;
+&amp;nbsp;
+
+.pull-left[
+.huge.hi-grey[**Fine-Tuned Transformers**]
+- 6 classifiers (mBERT · sBERT · XLM-RoBERTa × PoliStance / X-Stance), applied out-of-domain to the target corpus
+
+]
+
+
+.pull-right[
+
+.huge.hi-grey[**Instruction-Tuned LLMs**]
+- 3 lightweight open-source LLMs — reproducible, consumer-grade hardware, no commercial API
+- Each model evaluated under Zero-Shot · Few-Shot · RAG, holding system prompt and label schema constant
+]
+
+
+---
+
+&amp;nbsp;
+&amp;nbsp;
+
+.pull-left[
+.huge.hi-grey[**Fine-Tuned Transformers**]
+- 6 classifiers (mBERT · sBERT · XLM-RoBERTa × PoliStance / X-Stance), applied &lt;u&gt;.hi-blue[out-of-domain]&lt;/u&gt; to the target corpus
+
+]
+
+
+.pull-right[
+
+.huge.hi-grey[**Instruction-Tuned LLMs**]
+- 3 lightweight open-source LLMs — reproducible, consumer-grade hardware, no commercial API
+- Each model evaluated under Zero-Shot · Few-Shot · RAG, holding system prompt and label schema constant
+]
+
+
+
+
+---
+
+&amp;nbsp;
+&amp;nbsp;
+
+.pull-left[
+.huge.hi-grey[**Fine-Tuned Transformers**]
+- 6 classifiers (mBERT · sBERT · XLM-RoBERTa × PoliStance / X-Stance), applied &lt;u&gt;.hi-blue[out-of-domain]&lt;/u&gt; to the target corpus
+
+]
+
+.pull-right[
+
+.huge.hi-grey[**Instruction-Tuned LLMs**]
+- 3 &lt;u&gt;.hi-blue[lightweight open-source LLMs]&lt;/u&gt; — reproducible, consumer-grade hardware, no commercial API
+- Each model evaluated under Zero-Shot · Few-Shot · RAG, holding system prompt and label schema constant
+]
+
+
+---
+
+&amp;nbsp;
+&amp;nbsp;
+
+.pull-left[
+.huge.hi-grey[**Fine-Tuned Transformers**]
+- 6 classifiers (mBERT · sBERT · XLM-RoBERTa × PoliStance / X-Stance), applied &lt;u&gt;.hi-blue[out-of-domain]&lt;/u&gt; to the target corpus
+
+]
+
+
+.pull-right[
+
+.huge.hi-grey[**Instruction-Tuned LLMs**]
+- 3 &lt;u&gt;.hi-blue[lightweight open-source LLMs]&lt;/u&gt; — reproducible, consumer-grade hardware, no commercial API
+- Each model evaluated under &lt;u&gt;.hi-blue[Zero-Shot · Few-Shot · RAG]&lt;/u&gt;, holding system prompt and label schema constant
+]
+
+---
+layout: true
+# .tiny[Three Prompting Strategies]
+---
+name:proof-of-concept-2
+
+
+&lt;img src="./figure/figure_a4.png" alt="" width="75%" style="display: block; margin: auto;" /&gt;
+
+---
+
+
+
+&lt;img src="./figure/figure_a4_a.png" alt="" width="75%" style="display: block; margin: auto;" /&gt;
+
+
+---
+
+
+
+&lt;img src="./figure/figure_a4_b.png" alt="" width="75%" style="display: block; margin: auto;" /&gt;
+
+
+---
+
+
+&lt;img src="./figure/figure_a4_c.png" alt="" width="75%" style="display: block; margin: auto;" /&gt;
+
+
+
+---
+
+
+
+&lt;img src="./figure/figure_a4_d.png" alt="" width="75%" style="display: block; margin: auto;" /&gt;
+
+
+---
+
+
+
+&lt;img src="./figure/figure_a4_e.png" alt="" width="75%" style="display: block; margin: auto;" /&gt;
+
+
+
+---
+
+
+
+&lt;img src="./figure/figure_a4_f.png" alt="" width="75%" style="display: block; margin: auto;" /&gt;
+
+---
+layout: true
+# .tiny[Avg. Macro-F1 against CrowdFlower]
+---
+name:embedding-model
+
+
+
+&lt;img src="./figure/figure_a2.png" alt="" width="88%" style="display: block; margin: auto;" /&gt;
+
+---
+
+&lt;img src="./figure/figure_a2_a.png" alt="" width="88%" style="display: block; margin: auto;" /&gt;
+
+
+---
+
+&lt;img src="./figure/figure_a2_b.png" alt="" width="88%" style="display: block; margin: auto;" /&gt;
+
+---
+
+
+&lt;img src="./figure/figure_a2_c.png" alt="" width="88%" style="display: block; margin: auto;" /&gt;
+
+---
+
+&lt;img src="./figure/figure_2.png" alt="" width="88%" style="display: block; margin: auto;" /&gt;
+
+
+---
+layout: true
+# .tiny[Avg Macro-F1 against CrowdFlower by Language Versions]
+---
+name:embedding-model
+
+&lt;img src="./figure/figure_3a.png" alt="" width="75%" style="display: block; margin: auto;" /&gt;
+
+
+---
+
+&lt;img src="./figure/figure_3a_1.png" alt="" width="75%" style="display: block; margin: auto;" /&gt;
+
+
+---
+
+&lt;img src="./figure/figure_3a_2.png" alt="" width="75%" style="display: block; margin: auto;" /&gt;
+
+
+
+---
+
+&lt;img src="./figure/figure_3a_3.png" alt="" width="75%" style="display: block; margin: auto;" /&gt;
+
+---
+layout: true
+# .tiny[Comparing DEBATE NLI from Burnham et al. (2026)]
+---
+name:embedding-model
+
+.pull-left[
+&lt;img src="./figure/figure_a3.png" alt="" width="100%" style="display: block; margin: auto;" /&gt;
+
+]
+
+
+.pull-right[
+&lt;img src="./figure/PA.png" alt="" width="90%" style="display: block; margin: auto;" /&gt;
+]
+
+
+---
+
+&lt;img src="./figure/figure_a3_1.png" alt="" width="70%" style="display: block; margin: auto;" /&gt;
+
+
+---
+layout: true
+# .tiny[Average Macro-F1 Against Vote Decision]
+---
+
+
+&lt;img src="./figure/figure_1.png" alt="" width="60%" style="display: block; margin: auto;" /&gt;
+
+---
+layout: true
+# .tiny[Runtime]
+---
+name:embedding-model
+
+&lt;img src="./figure/table_a6_a.png" alt="" width="100%" style="display: block; margin: auto;" /&gt;
+
+
+---
+
+&lt;img src="./figure/table_a6_c.png" alt="" width="100%" style="display: block; margin: auto;" /&gt;
+
+
+---
+
+&lt;img src="./figure/table_a6_d.png" alt="" width="100%" style="display: block; margin: auto;" /&gt;
+
+
+
+---
+layout: true
+# .tiny[To Take Away]
+---
+
+&amp;nbsp;
+&amp;nbsp;
+
+
+
+- Few-shot and RAG prompting outperform zero-shot baselines; small open-source models like Qwen 2.5 7B with RAG achieve competitive performance without expensive APIs or fine-tuning.
+
+--
+
+
+- Transformer errors stem more from out-of-domain mismatch.
+
+--
+
+- These findings are preliminary; researchers should still validate LLM annotations with human coding, but multilingual annotation will only get easier as models improve and become more accessible.
+
+
+&lt;link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"&gt;
+
+&lt;style&gt;
+.social-link {
+  color: #ffffff;
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+.social-link:hover {
+  opacity: 0.7;
+}
+&lt;/style&gt;
+
+
+---
+layout: true
+class: inverse, center, middle
+
+# Thank You
+
+&lt;br&gt;&lt;br&gt;
+
+&lt;!-- &lt;div style="font-size: 24px; display: flex; justify-content: center; gap: 40px; align-items: center;"&gt; --&gt;
+&lt;!-- &lt;a href="https://davidycliao.github.io" target="_blank" class="social-link"&gt; --&gt;
+&lt;!-- &lt;i class="fas fa-globe"&gt;&lt;/i&gt; davidycliao.github.io --&gt;
+&lt;!-- &lt;/a&gt; --&gt;
+&lt;!-- &lt;a href="https://github.com/davidycliao" target="_blank" class="social-link"&gt; --&gt;
+&lt;!-- &lt;i class="fab fa-github"&gt;&lt;/i&gt; GitHub --&gt;
+&lt;!-- &lt;/a&gt; --&gt;
+&lt;!-- &lt;a href="https://x.com/liaoyenchieh" target="_blank" class="social-link"&gt; --&gt;
+&lt;!-- &lt;i class="fab fa-twitter"&gt;&lt;/i&gt; @liaoyenchieh --&gt;
+&lt;!-- &lt;/a&gt; --&gt;
+&lt;!-- &lt;a href="https://www.linkedin.com/in/davidycliao/" target="_blank" class="social-link"&gt; --&gt;
+&lt;!-- &lt;i class="fab fa-linkedin"&gt;&lt;/i&gt; LinkedIn --&gt;
+&lt;!-- &lt;/a&gt; --&gt;
+&lt;!-- &lt;/div&gt; --&gt;
+
+---
+
+
+
+---
+layout: true
+class: inverse, center, middle
+
+# Appendix
+
+&lt;br&gt;&lt;br&gt;
+
+&lt;!-- &lt;div style="font-size: 24px; display: flex; justify-content: center; gap: 40px; align-items: center;"&gt; --&gt;
+&lt;!-- &lt;a href="https://davidycliao.github.io" target="_blank" class="social-link"&gt; --&gt;
+&lt;!-- &lt;i class="fas fa-globe"&gt;&lt;/i&gt; davidycliao.github.io --&gt;
+&lt;!-- &lt;/a&gt; --&gt;
+&lt;!-- &lt;a href="https://github.com/davidycliao" target="_blank" class="social-link"&gt; --&gt;
+&lt;!-- &lt;i class="fab fa-github"&gt;&lt;/i&gt; GitHub --&gt;
+&lt;!-- &lt;/a&gt; --&gt;
+&lt;!-- &lt;a href="https://x.com/liaoyenchieh" target="_blank" class="social-link"&gt; --&gt;
+&lt;!-- &lt;i class="fab fa-twitter"&gt;&lt;/i&gt; @liaoyenchieh --&gt;
+&lt;!-- &lt;/a&gt; --&gt;
+&lt;!-- &lt;a href="https://www.linkedin.com/in/davidycliao/" target="_blank" class="social-link"&gt; --&gt;
+&lt;!-- &lt;i class="fab fa-linkedin"&gt;&lt;/i&gt; LinkedIn --&gt;
+&lt;!-- &lt;/a&gt; --&gt;
+&lt;!-- &lt;/div&gt; --&gt;
+
+---
+
+---
+layout: true
+# .tiny[MEP-level Cross-lingual Stance Score]
+---
+name:embedding-model
+
+
+
+&lt;img src="./figure/figure_a1.png" alt="" width="75%" style="display: block; margin: auto;" /&gt;
+
+
+
+---
+layout: true
+# .tiny[LLM Performance Across Prompting Strategies]
+---
+name:embedding-model
+
+
+&lt;img src="./figure/figure_3.png" alt="" width="75%" style="display: block; margin: auto;" /&gt;
+
+---
+layout: true
+# .tiny[Model Errors Sensitive to CrowdFlower’s Annotation Ambguity?]
+---
+name:embedding-model
+
+
+
+&lt;img src="./figure/figure_4_b.png" alt="" width="95%" style="display: block; margin: auto;" /&gt;
+
+    </textarea>
+<style data-target="print-only">@media screen {.remark-slide-container{display:block;}.remark-slide-scaler{box-shadow:none;}}</style>
+<script src="https://remarkjs.com/downloads/remark-latest.min.js"></script>
+<script>var slideshow = remark.create({
+  "highlightStyle": "github",
+  "highlightLines": true,
+  "countIncrementalSlides": false,
+  "ratio": "18:12"
+});
+if (window.HTMLWidgets) slideshow.on('afterShowSlide', function (slide) {
+  window.dispatchEvent(new Event('resize'));
+});
+(function(d) {
+  var s = d.createElement("style"), r = d.querySelector(".remark-slide-scaler");
+  if (!r) return;
+  s.type = "text/css"; s.innerHTML = "@page {size: " + r.style.width + " " + r.style.height +"; }";
+  d.head.appendChild(s);
+})(document);
+
+(function(d) {
+  var el = d.getElementsByClassName("remark-slides-area");
+  if (!el) return;
+  var slide, slides = slideshow.getSlides(), els = el[0].children;
+  for (var i = 1; i < slides.length; i++) {
+    slide = slides[i];
+    if (slide.properties.continued === "true" || slide.properties.count === "false") {
+      els[i - 1].className += ' has-continuation';
+    }
+  }
+  var s = d.createElement("style");
+  s.type = "text/css"; s.innerHTML = "@media print { .has-continuation { display: none; } }";
+  d.head.appendChild(s);
+})(document);
+// delete the temporary CSS (for displaying all slides initially) when the user
+// starts to view slides
+(function() {
+  var deleted = false;
+  slideshow.on('beforeShowSlide', function(slide) {
+    if (deleted) return;
+    var sheets = document.styleSheets, node;
+    for (var i = 0; i < sheets.length; i++) {
+      node = sheets[i].ownerNode;
+      if (node.dataset["target"] !== "print-only") continue;
+      node.parentNode.removeChild(node);
+    }
+    deleted = true;
+  });
+})();
+// add `data-at-shortcutkeys` attribute to <body> to resolve conflicts with JAWS
+// screen reader (see PR #262)
+(function(d) {
+  let res = {};
+  d.querySelectorAll('.remark-help-content table tr').forEach(tr => {
+    const t = tr.querySelector('td:nth-child(2)').innerText;
+    tr.querySelectorAll('td:first-child .key').forEach(key => {
+      const k = key.innerText;
+      if (/^[a-z]$/.test(k)) res[k] = t;  // must be a single letter (key)
+    });
+  });
+  d.body.setAttribute('data-at-shortcutkeys', JSON.stringify(res));
+})(document);
+(function() {
+  "use strict"
+  // Replace <script> tags in slides area to make them executable
+  var scripts = document.querySelectorAll(
+    '.remark-slides-area .remark-slide-container script'
+  );
+  if (!scripts.length) return;
+  for (var i = 0; i < scripts.length; i++) {
+    var s = document.createElement('script');
+    var code = document.createTextNode(scripts[i].textContent);
+    s.appendChild(code);
+    var scriptAttrs = scripts[i].attributes;
+    for (var j = 0; j < scriptAttrs.length; j++) {
+      s.setAttribute(scriptAttrs[j].name, scriptAttrs[j].value);
+    }
+    scripts[i].parentElement.replaceChild(s, scripts[i]);
+  }
+})();
+(function() {
+  var links = document.getElementsByTagName('a');
+  for (var i = 0; i < links.length; i++) {
+    if (/^(https?:)?\/\//.test(links[i].getAttribute('href'))) {
+      links[i].target = '_blank';
+    }
+  }
+})();
+(function(time) {
+  var d2 = function(number) {
+    return ('0' + number).slice(-2); // left-pad 0 to minutes/seconds
+  },
+
+  time_format = function(total) {
+    var secs = Math.abs(total) / 1000;
+    var h = Math.floor(secs / 3600);
+    var m = Math.floor(secs % 3600 / 60);
+    var s = Math.round(secs % 60);
+    var res = d2(m) + ':' + d2(s);
+    if (h > 0) res = h + ':' + res;
+    return res;  // [hh:]mm:ss
+  },
+
+  slide_number_div = function(i) {
+    return document.getElementsByClassName('remark-slide-number').item(i);
+  },
+
+  current_page_number = function(i) {
+    return slide_number_div(i).firstChild.textContent;  // text "i / N"
+  };
+
+  var timer = document.createElement('span'); timer.id = 'slide-time-left';
+  var time_left = time, k = slideshow.getCurrentSlideIndex(),
+      last_page_number = current_page_number(k);
+
+  setInterval(function() {
+    time_left = time_left - 1000;
+    timer.innerHTML = ' ' + time_format(time_left);
+    if (time_left < 0) timer.style.color = 'red';
+  }, 1000);
+
+  slide_number_div(k).appendChild(timer);
+
+  slideshow.on('showSlide', function(slide) {
+    var i = slide.getSlideIndex(), n = current_page_number(i);
+    // reset timer when a new slide is shown and the page number is changed
+    if (last_page_number !== n) {
+      time_left = time; last_page_number = n;
+      timer.innerHTML = ' ' + time_format(time); timer.style.color = null;
+    }
+    slide_number_div(i).appendChild(timer);
+  });
+})(90000);
+// adds .remark-code-has-line-highlighted class to <pre> parent elements
+// of code chunks containing highlighted lines with class .remark-code-line-highlighted
+(function(d) {
+  const hlines = d.querySelectorAll('.remark-code-line-highlighted');
+  const preParents = [];
+  const findPreParent = function(line, p = 0) {
+    if (p > 1) return null; // traverse up no further than grandparent
+    const el = line.parentElement;
+    return el.tagName === "PRE" ? el : findPreParent(el, ++p);
+  };
+
+  for (let line of hlines) {
+    let pre = findPreParent(line);
+    if (pre && !preParents.includes(pre)) preParents.push(pre);
+  }
+  preParents.forEach(p => p.classList.add("remark-code-has-line-highlighted"));
+})(document);</script>
+
+<script>
+slideshow._releaseMath = function(el) {
+  var i, text, code, codes = el.getElementsByTagName('code');
+  for (i = 0; i < codes.length;) {
+    code = codes[i];
+    if (code.parentNode.tagName !== 'PRE' && code.childElementCount === 0) {
+      text = code.textContent;
+      if (/^\\\((.|\s)+\\\)$/.test(text) || /^\\\[(.|\s)+\\\]$/.test(text) ||
+          /^\$\$(.|\s)+\$\$$/.test(text) ||
+          /^\\begin\{([^}]+)\}(.|\s)+\\end\{[^}]+\}$/.test(text)) {
+        code.outerHTML = code.innerHTML;  // remove <code></code>
+        continue;
+      }
+    }
+    i++;
+  }
+};
+slideshow._releaseMath(document);
+</script>
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+(function () {
+  var script = document.createElement('script');
+  script.type = 'text/javascript';
+  script.src  = 'https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-MML-AM_CHTML';
+  if (location.protocol !== 'file:' && /^https?:/.test(script.src))
+    script.src  = script.src.replace(/^https?:/, '');
+  document.getElementsByTagName('head')[0].appendChild(script);
+})();
+</script>
+  </body>
+</html>
